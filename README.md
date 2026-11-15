@@ -155,13 +155,6 @@ cert if `backup-tls-cert.sh` saved one on a previous rebuild (checking
 `terraform/out/` first, then Secrets Manager), and then applies the
 `Certificate` and waits for it to be Ready. It's safe to re-run.
 
-**Migrating a live cluster from `highAvailability.certManager`:** run
-`helm upgrade` with the new values *first* (this removes the chart-owned
-`Certificate`; the Secret itself stays), *then* run
-`apply-teleport-cert.sh`. The script's `Certificate` adopts the existing
-Secret, so nothing is reissued. Running them in the opposite order would let
-`helm upgrade` delete the `Certificate` the script just applied.
-
 ## Enterprise license (skip if `teleport_enterprise = false`)
 When `teleport_enterprise = true`, the generated values file sets
 `enterprise: true` and `licenseSecretName: license`, but the license file
