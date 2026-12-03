@@ -170,7 +170,7 @@ kubectl create secret generic license \
 
 ## Helm Install
 ```bash
-helm install teleport-cluster teleport/teleport-cluster --version 18.11.8 --namespace teleport-cluster --create-namespace --values teleport-cluster-values.yaml
+helm install teleport-cluster teleport/teleport-cluster --version 19.0.2 --namespace teleport-cluster --create-namespace --values teleport-cluster-values.yaml
 ```
 Always pass `--version`: without it Helm installs the newest chart, which can
 be newer than the version the backend (DynamoDB) last ran. Use that version

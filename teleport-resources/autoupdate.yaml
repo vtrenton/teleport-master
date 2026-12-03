@@ -44,9 +44,9 @@ metadata:
   name: autoupdate-version
 spec:
   tools:
-    target_version: 18.11.8
+    target_version: 19.0.2
   agents:
-    start_version: 18.11.8
-    target_version: 18.11.8
+    start_version: 19.0.2
+    target_version: 19.0.2
     schedule: regular
     mode: enabled
