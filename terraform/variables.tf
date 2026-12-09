@@ -34,8 +34,18 @@ variable "vpc_id" {
 }
 
 variable "subnet_ids" {
-  description = "IDs of existing subnets to deploy into, spanning at least 2 AZs (required by EKS for the control plane) - used for the cluster, node group, and Teleport proxy NLB. They must auto-assign public IPv4 (MapPublicIpOnLaunch): nodes have no NAT and reach the internet through their public IPs, and EKS refuses the node group otherwise"
+  description = "IDs of existing public subnets (default route to an internet gateway), spanning at least 2 AZs (required by EKS for the control plane) - used for the cluster's control plane ENIs. Worker nodes go in node_subnet_ids instead"
   type        = list(string)
+}
+
+variable "node_subnet_ids" {
+  description = "IDs of existing private subnets for the worker nodes, in vpc_id. Their default route must go to a NAT gateway: nodes have no public IPs, so it's their only internet path. The subnets, NAT gateway, and routes are managed out of band of this repo. Use only AZs where the Teleport proxy NLB has a public subnet, or it can't reach the pods"
+  type        = list(string)
+
+  validation {
+    condition     = length(var.node_subnet_ids) > 0
+    error_message = "node_subnet_ids must contain at least one subnet."
+  }
 }
 
 variable "node_security_group_id" {

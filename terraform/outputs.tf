@@ -20,8 +20,13 @@ output "vpc_id" {
 }
 
 output "subnet_ids" {
-  description = "Subnet IDs used for the cluster, node group, and Teleport proxy NLB"
+  description = "Public subnet IDs used for the cluster's control plane ENIs"
   value       = var.subnet_ids
+}
+
+output "node_subnet_ids" {
+  description = "Private subnet IDs used for the worker nodes"
+  value       = var.node_subnet_ids
 }
 
 output "lbc_role_arn" {

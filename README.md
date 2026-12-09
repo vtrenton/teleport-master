@@ -16,15 +16,29 @@ DynamoDB/S3 backend names, and IRSA role ARN for `chartMode: aws`. The file is
 generated, not tracked in git - re-run `tofu apply` after changing the
 relevant variables to regenerate it.
 
-**Subnets (`subnet_ids`) must auto-assign public IPv4 addresses**
-(`MapPublicIpOnLaunch`). There's no NAT gateway: nodes reach the internet
-(image pulls, Let's Encrypt, AWS APIs) through their own public IPs, and EKS
-refuses to create the node group otherwise (`Ec2SubnetInvalidConfiguration`).
-Inbound access is still only what the node security group allows. Set it once
-per subnet:
+**Subnets** already exist in the shared VPC; this repo never creates or
+changes them, their routes, or the NAT gateway:
+
+- `subnet_ids`: public subnets (default route to an internet gateway) in at
+  least 2 AZs, for the EKS control plane's network interfaces.
+- `node_subnet_ids`: private subnets for the worker nodes. Nodes have no
+  public IPs and reach the internet (image pulls, Let's Encrypt, AWS APIs)
+  only through the NAT gateway. Without that route they never join the cluster.
+
+The internet-facing NLB needs a public subnet in every AZ the nodes use. The
+Load Balancer Controller picks those subnets itself.
+
+Check each node subnet before applying. `0.0.0.0/0` should show a `nat-...` ID:
 ```bash
-aws ec2 modify-subnet-attribute --region <region> --subnet-id <subnet> --map-public-ip-on-launch
+aws ec2 describe-route-tables --region <region> \
+  --filters Name=association.subnet-id,Values=<subnet> \
+  --query 'RouteTables[].Routes[].[DestinationCidrBlock,NatGatewayId,GatewayId]' --output table
 ```
+An empty result means the subnet uses the VPC's main route table; check that
+one instead (`--filters Name=vpc-id,Values=<vpc> Name=association.main,Values=true`).
+
+Changing `node_subnet_ids` replaces the node group: the old nodes are deleted
+before the new ones are created, so Teleport is down in between.
 
 ## Kubeconfig
 ```bash
